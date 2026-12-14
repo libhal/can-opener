@@ -33,7 +33,6 @@ endif()
 libhal_add_executable(can_opener
     SOURCES
         main.cpp
-        application.cpp
         platforms/${LIBHAL_PLATFORM}.cpp
     LINK_LIBRARIES
         libhal::libhal

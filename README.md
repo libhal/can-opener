@@ -5,8 +5,8 @@ CAN adapter. It speaks the
 [Lawicel slcan (Serial CANBUS) protocol](https://www.canusb.com/files/canusb_manual.pdf),
 the same protocol as the CANUSB adapter, and is built with libhal.
 
-It runs on the SparkFun MicroMod STM32F1 processor board (STM32F103C8), on
-both versions of the CanOpener carrier board.
+It runs on the SparkFun MicroMod STM32F1 processor board (STM32F103C8) and
+both versions of the CanOpener device.
 
 ## 📡 Supported commands
 

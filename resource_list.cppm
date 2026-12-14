@@ -21,7 +21,7 @@ export namespace resources {
 // storage. static_ref proves that at compile time: a non-static object won't
 // convert to it.
 
-/// Lit while the firmware handles a command
+/// Lit for the millisecond after messages pass through
 hal::static_ref<hal::output_pin> status_led();
 /// The serial port the host sends slcan commands over
 hal::static_ref<hal::serial> console();
@@ -33,5 +33,3 @@ hal::static_ref<hal::can_bus_manager> can_bus_manager();
 
 /// Set up the clocks and the waiter. Implemented by the platform file.
 export void initialize_platform();
-/// Run the slcan protocol. Never returns.
-export [[noreturn]] void application();

@@ -31,7 +31,7 @@ hal::static_ref<hal::output_pin> status_led()
 
 hal::static_ref<hal::serial> console()
 {
-  static std::array<hal::byte, 128> receive_buffer{};
+  static std::array<hal::byte, 2048> receive_buffer{};
   // 115,200 baud by default, the rate the CanOpener website uses
   static hal::stm32f1::usart usart1(hal::stm32f1::peripheral::usart1,
                                     receive_buffer);
@@ -42,7 +42,7 @@ namespace {
 hal::static_ref<hal::stm32f1::can> can_device()
 {
   static hal::no_op_lock single_context;
-  static std::array<hal::can_message, 32> receive_buffer{};
+  static std::array<hal::can_message, 128> receive_buffer{};
   // PB8/PB9: the CAN pins on the MicroMod connector. The default, PA11/PA12,
   // are the USB pins.
   static hal::stm32f1::can can1(single_context,
