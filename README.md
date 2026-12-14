@@ -8,6 +8,23 @@ the same protocol as the CANUSB adapter, and is built with libhal.
 It runs on the SparkFun MicroMod STM32F1 processor board (STM32F103C8) and
 both versions of the CanOpener device.
 
+## 🔌 Serial rate
+
+The firmware talks to the host at 115,200 or 2,000,000 baud, 8N1, and
+follows whichever rate the host uses. Open the port at either one; there is
+no command to set it.
+
+- **115,200 baud** is what earlier firmware used, so existing tools keep
+  working. It forwards about 500 frames a second, so it can fall behind on
+  a busy bus.
+- **2,000,000 baud** keeps up with a 1 Mbit/s bus carrying 8-byte frames
+  back to back.
+
+The firmware starts at 115,200 baud and checks the rate each time the host
+starts sending after 20 ms of quiet. The command it hears a new rate on is
+garbled and answered with a bell, so send a `\r` first after opening the
+port.
+
 ## 📡 Supported commands
 
 Each command ends with a carriage return (`\r`). The firmware answers a
