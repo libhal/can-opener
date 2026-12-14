@@ -1,4 +1,4 @@
-# Copyright 2024 - 2025 Khalil Estell and the libhal contributors
+# Copyright 2024 - 2026 Khalil Estell and the libhal contributors
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -12,41 +12,56 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-cmake_minimum_required(VERSION 3.25)
+cmake_minimum_required(VERSION 4.5)
 
-project(app.elf LANGUAGES CXX)
+project(can_opener LANGUAGES CXX)
 
-set(platform_library $ENV{LIBHAL_PLATFORM_LIBRARY})
-set(platform $ENV{LIBHAL_PLATFORM})
+find_package(LibhalCMakeUtil REQUIRED)
+find_package(libhal REQUIRED)
+find_package(libhal-util REQUIRED)
+find_package(libhal-arm-mcu REQUIRED)
+find_package(libhal-expander REQUIRED)
+find_package(libexcept REQUIRED)
 
-if("${platform_library}" STREQUAL "")
+libhal_project_init()
+
+if(NOT LIBHAL_PLATFORM)
     message(FATAL_ERROR
-        "Build environment variable LIBHAL_PLATFORM_LIBRARY is required for " "this project.")
+        "LIBHAL_PLATFORM must be set (see conanfile.py's `platform` option)")
 endif()
 
-if("${platform}" STREQUAL "")
-    message(FATAL_ERROR
-        "Build environment variable LIBHAL_PLATFORM is required for "
-        "this project.")
-endif()
-
-find_package(libhal-${platform_library} REQUIRED CONFIG)
-find_package(libhal-util REQUIRED CONFIG)
-find_package(ring-span-lite REQUIRED CONFIG)
-
-add_executable(${PROJECT_NAME}
-    app/main.cpp
-    platforms/${platform}.cpp
+libhal_add_executable(can_opener
+    SOURCES
+        main.cpp
+        application.cpp
+        platforms/${LIBHAL_PLATFORM}.cpp
+    LINK_LIBRARIES
+        libhal::libhal
+        libhal::util
+        libhal::arm-mcu
+        libhal::expander
+        libexcept::libexcept
 )
 
-# TODO(#28): migrate from deprecated APIs
-target_compile_options(${PROJECT_NAME} PRIVATE -g
-    -Wall -Wextra -Wno-deprecated-declarations)
-target_include_directories(${PROJECT_NAME} PUBLIC include)
-target_link_libraries(${PROJECT_NAME} PRIVATE
-    libhal::${platform_library}
-    libhal::util
-    nonstd::ring-span-lite)
+# The resource module (resource_list.cppm) declares the drivers the platform
+# file supplies to the application.
+target_sources(can_opener PRIVATE
+    FILE_SET CXX_MODULES
+    TYPE CXX_MODULES
+    FILES resource_list.cppm
+)
 
-libhal_post_build(${PROJECT_NAME})
-libhal_disassemble(${PROJECT_NAME})
+# The firmware runs on one thread with no RTOS, so function-local statics
+# don't need the C++ runtime's thread-safe guards (__cxa_guard_acquire() and
+# friends).
+target_compile_options(can_opener PRIVATE -fno-threadsafe-statics)
+
+libhal_apply_icf(can_opener)
+
+if(CMAKE_CROSSCOMPILING)
+    libhal_create_hex_file_from(can_opener)
+    libhal_create_binary_file_from(can_opener)
+    libhal_print_size_of(can_opener)
+    libhal_create_disassembly_from(can_opener)
+    libhal_create_disassembly_with_source_from(can_opener)
+endif()

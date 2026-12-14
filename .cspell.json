@@ -1,0 +1,27 @@
+{
+    "version": "0.2",
+    "language": "en",
+    "ignoreRegExpList": [
+        "`[^`\\n]*`"
+    ],
+    "words": [
+        "BTR",
+        "CANBUS",
+        "CANUSB",
+        "canusb",
+        "estell",
+        "jtag",
+        "khalil",
+        "Lawicel",
+        "libexcept",
+        "libhal",
+        "microcontroller",
+        "MicroMod",
+        "micromod",
+        "SJA1000",
+        "slcan",
+        "TSEG",
+        "usart",
+        "usbserial"
+    ]
+}

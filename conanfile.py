@@ -1,4 +1,6 @@
-# Copyright 2024 - 2025 Khalil Estell and the libhal contributors
+#!/usr/bin/python
+#
+# Copyright 2024 - 2026 Khalil Estell and the libhal contributors
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,15 +15,52 @@
 # limitations under the License.
 
 from conan import ConanFile
+from pathlib import Path
+from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 
-required_conan_version = ">=2.10.0"
+required_conan_version = ">=2.33.0"
 
 
-class demos(ConanFile):
-    python_requires = "libhal-bootstrap/[^4.2.1]"
-    python_requires_extend = "libhal-bootstrap.demo"
+class can_opener(ConanFile):
+    settings = "compiler", "build_type", "os", "arch"
+    options = {"platform": ["ANY"]}
+    default_options = {"platform": "stm32f103c8"}
+
+    def layout(self):
+        build_path = Path("build") / (
+            str(self.options.platform) + "-" +
+            str(self.settings.compiler) + "-" +
+            str(self.settings.compiler.version)
+        )
+        cmake_layout(self, build_folder=str(build_path))
+
+    def build_requirements(self):
+        self.tool_requires("cmake/[^4.5.0]")
+        self.tool_requires("ninja/[^1.13.1]")
+        self.tool_requires("libhal-cmake-util/[^5.0.16]")
 
     def requirements(self):
-        bootstrap = self.python_requires["libhal-bootstrap"]
-        bootstrap.module.add_demo_requirements(self)
-        self.requires("ring-span-lite/[^0.7.0]")
+        # The libhal 5 line ships only prereleases until every device library
+        # is ported.
+        self.requires(
+            "libhal-arm-mcu/[>=2.0.0-alpha.9 <3, include_prerelease]")
+        self.requires("libhal/[>=5.0.0-alpha.35 <6, include_prerelease]")
+        self.requires("libhal-util/[>=6.0.0-alpha.20 <7, include_prerelease]")
+        # For the slcan frame text
+        self.requires(
+            "libhal-expander/[>=2.0.0-alpha.6 <3, include_prerelease]")
+        self.requires("libexcept/[>=0.1.18 <0.2]")
+
+    def generate(self):
+        tc = CMakeToolchain(self)
+        tc.generator = "Ninja"
+        tc.variables["LIBHAL_PLATFORM"] = str(self.options.platform)
+        tc.generate()
+
+        deps = CMakeDeps(self)
+        deps.generate()
+
+    def build(self):
+        cmake = CMake(self)
+        cmake.configure()
+        cmake.build()
