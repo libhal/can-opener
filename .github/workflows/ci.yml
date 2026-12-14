@@ -1,4 +1,4 @@
-# Copyright 2024 - 2025 Khalil Estell and the libhal contributors
+# Copyright 2024 - 2026 Khalil Estell and the libhal contributors
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -26,78 +26,59 @@ on:
   schedule:
     - cron: "0 12 * * 0"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
-    runs-on: ubuntu-24.04
+  # Formatting, spelling and whitespace, from .pre-commit-config.yaml
+  pre-commit:
+    name: 🧹 Lint
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.1.1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          submodules: true
+          python-version: "3.12"
+      - uses: pre-commit/action@v3.0.1
 
-      - name: 📥 Install Conan >=2.16.1
-        run: pipx install conan>=2.16.1
+  build:
+    name: 🐉 LLVM ${{ matrix.platform }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - stm32f103c8
+    steps:
+      # The tags too: the firmware's version is the latest tag
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: 📡 Add `libhal` repo to conan remotes
-        run: conan remote add libhal
-          https://libhal.jfrog.io/artifactory/api/conan/trunk-conan
+      - name: 📥 Install Conan 2.33.0
+        run: pipx install conan==2.33.0
 
-      - name: 📡 Create and setup default profile
-        run: conan profile detect --force
+      - name: 📡 Install libhal conan config
+        run: conan config install https://github.com/libhal/conan-config2.git
 
-      - name: 👁️‍🗨️ Show conan profile
-        run: conan profile show
+      - name: 📡 Set up libhal
+        run: conan hal setup
 
-      - name: Install libhal settings_user.yml
-        run: conan config install -sf profiles/baremetal/v2 https://github.com/libhal/conan-config.git
+      - name: 🏗️ Build for ${{ matrix.platform }}
+        run: >-
+          conan build .
+          -pr:a hal/tc/llvm-23 -pr:h hal/mcu/${{ matrix.platform }}
+          --build=missing
 
-      - name: Install compiler profiles
-        run: conan config install -tf profiles -sf conan/profiles/v1 https://github.com/libhal/arm-gnu-toolchain.git
+      - name: 🔝 Copy the binary to the repo root
+        run: >-
+          cp build/${{ matrix.platform }}-clang-23/MinSizeRel/can_opener.bin
+          can-opener-${{ matrix.platform }}.bin
 
-      - name: Install MicroMod platform profiles
-        run: conan config install -sf conan/profiles/v1 -tf profiles https://github.com/libhal/libhal-micromod.git
-
-      # - name: 🏗️ Build app using "mod-lpc40-v5" [Debug]
-      #   run: conan build . -pr mod-lpc40-v5 -pr arm-gcc-12.3 -s build_type=Debug
-
-      # - name: 🔝 Extract "mod-lpc40-v5-Debug.bin" to repo root
-      #   run: cp build/micromod/mod-lpc40-v5/Debug/app.elf.bin mod-lpc40-v5-Debug.bin
-
-      # - name: 🏗️ Build app using "mod-lpc40-v5" [Release]
-      #   run: conan build . -pr mod-lpc40-v5 -pr arm-gcc-12.3
-
-      # - name: 🔝 Extract "mod-lpc40-v5-Release.bin" to repo root
-      #   run: cp build/micromod/mod-lpc40-v5/Release/app.elf.bin mod-lpc40-v5-Release.bin
-
-      - name: 🏗️ Build app using "mod-stm32f1-v4" [Debug]
-        run: conan build . -pr mod-stm32f1-v4 -pr arm-gcc-12.3 -s build_type=Debug -b missing
-
-      - name: 🔝 Extract "mod-stm32f1-v4-Debug.bin" to repo root
-        run: cp build/micromod/mod-stm32f1-v4/Debug/app.elf.bin mod-stm32f1-v4-Debug.bin
-
-      - name: 🏗️ Build app using "mod-stm32f1-v4" [Release]
-        run: conan build . -pr mod-stm32f1-v4 -pr arm-gcc-12.3 -b missing
-
-      - name: 🔝 Extract "mod-stm32f1-v4-Release.elf.bin" to repo root
-        run: cp build/micromod/mod-stm32f1-v4/Release/app.elf.bin mod-stm32f1-v4-Release.bin
-
-      - name: 🏗️ Build app using "mod-stm32f1-v5" [Debug]
-        run: conan build . -pr mod-stm32f1-v5 -pr arm-gcc-12.3 -s build_type=Debug -b missing
-
-      - name: 🔝 Extract "mod-stm32f1-v5-Debug.bin" to repo root
-        run: cp build/micromod/mod-stm32f1-v5/Debug/app.elf.bin mod-stm32f1-v5-Debug.bin
-
-      - name: 🏗️ Build app using "mod-stm32f1-v5" [Release]
-        run: conan build . -pr mod-stm32f1-v5 -pr arm-gcc-12.3 -b missing
-
-      - name: 🔝 Extract "mod-stm32f1-v5-Release.elf.bin" to repo root
-        run: cp build/micromod/mod-stm32f1-v5/Release/app.elf.bin mod-stm32f1-v5-Release.bin
-
-      - name: 🚀 Push Binaries to Release
+      - name: 🚀 Push the binary to the release
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: |
-            mod-stm32f1-v4-Debug.bin
-            mod-stm32f1-v4-Release.bin
-            mod-stm32f1-v5-Debug.bin
-            mod-stm32f1-v5-Release.bin
+          files: can-opener-${{ matrix.platform }}.bin

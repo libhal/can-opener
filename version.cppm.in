@@ -1,0 +1,37 @@
+// Copyright 2026 Khalil Estell and the libhal contributors
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// CMake fills in this file from the firmware's version (see CMakeLists.txt).
+
+export module can_opener.version;
+
+import hal;
+
+namespace version {
+constexpr hal::u16 major = @CAN_OPENER_VERSION_MAJOR@;
+constexpr hal::u16 minor = @CAN_OPENER_VERSION_MINOR@;
+static_assert(major < 16 and minor < 16,
+              "`V` has one hexadecimal digit for each version number");
+}  // namespace version
+
+/**
+ * @brief What the `V` command returns
+ *
+ * The CANUSB answers `V` with `Vhhss`: the hardware's version in `hh` and the
+ * firmware's in `ss`, one hexadecimal digit each for the major and minor
+ * numbers. Firmware 1.2 sends `V0012`. The firmware can't tell which board it
+ * runs on, so `hh` is `00`.
+ */
+export constexpr hal::u16 slcan_version =
+  (version::major << 4) | version::minor;
