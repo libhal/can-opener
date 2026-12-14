@@ -22,7 +22,7 @@ fails or isn't supported with a bell (`\a`).
 | `mxxxxxxxx`       | Channel closed | Set the acceptance mask                                |
 | `O`               | Channel closed | Open the channel, rejoining the bus after bus-off      |
 | `C`               | Channel open   | Close the channel                                      |
-| `F`               | Channel open   | Return the status flags as `Fxx`                       |
+| `F`               | Channel open   | Return the status flags, always `F00`                  |
 | `tiiildd...`      | Channel open   | Send a standard data frame                             |
 | `Tiiiiiiiildd...` | Channel open   | Send an extended data frame                            |
 | `riiil`           | Channel open   | Send a standard remote frame                           |
@@ -31,6 +31,11 @@ fails or isn't supported with a bell (`\a`).
 
 While the channel is open, each message received is sent to the host in the
 same frame format, for example `t1232AABB\r`.
+
+A frame from the host is answered with `\r` once the firmware has queued it,
+as a CANUSB does. A frame that then fails to send, because no node
+acknowledges it or the bus is off, is dropped. Close and open the channel to
+rejoin the bus after bus-off.
 
 The acceptance filter differs from the SJA1000's: a message is reported when
 `(id & mask) == (code & mask)`, so a set mask bit means "must match". The
