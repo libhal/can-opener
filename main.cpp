@@ -16,6 +16,7 @@
 
 import std;
 import can_opener;
+import can_opener.version;
 import hal;
 import hal.arm_mcu;
 import hal.expander;
@@ -78,11 +79,13 @@ int main()
   auto bus = resources::can_transceiver();
 
   static std::array<hal::can_message, 128> from_host{};
-  // TODO(#10): Pass the firmware's version, which `V` returns
-  // TODO(#9), TODO(#11): `N` (serial number) and `Z` (timestamps) are
-  // answered with a bell
-  hal::expander::slcan::host host(
-    resources::console(), from_host, resources::can_bus_manager());
+  // TODO(libhal/libhal-expander#64, libhal/libhal-expander#65): `N` (serial
+  // number) and `Z` (timestamps) are answered with a bell
+  hal::expander::slcan::host host(resources::console(),
+                                  from_host,
+                                  resources::can_bus_manager(),
+                                  100 * mp_units::si::unit_symbols::kHz,
+                                  slcan_version);
 
   auto host_read = host.receive_count();
   auto bus_read = bus->receive_count();

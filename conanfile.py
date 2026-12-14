@@ -15,8 +15,10 @@
 # limitations under the License.
 
 from conan import ConanFile
-from pathlib import Path
+from conan.errors import ConanException
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
+from conan.tools.scm import Git
+from pathlib import Path
 
 required_conan_version = ">=2.33.0"
 
@@ -25,6 +27,17 @@ class can_opener(ConanFile):
     settings = "compiler", "build_type", "os", "arch"
     options = {"platform": ["ANY"]}
     default_options = {"platform": "stm32f103c8"}
+
+    def set_version(self):
+        # `--version` wins. Otherwise the latest tag is the version, and a
+        # copy without git history is 0.0.0.
+        if self.version:
+            return
+        try:
+            git = Git(self, self.recipe_folder)
+            self.version = git.run("describe --tags --abbrev=0")
+        except ConanException:
+            self.version = "0.0.0"
 
     def layout(self):
         build_path = Path("build") / (
@@ -55,6 +68,9 @@ class can_opener(ConanFile):
         tc = CMakeToolchain(self)
         tc.generator = "Ninja"
         tc.variables["LIBHAL_PLATFORM"] = str(self.options.platform)
+        # A cache variable, so that a new version replaces the one an existing
+        # build folder cached
+        tc.cache_variables["CAN_OPENER_VERSION"] = str(self.version)
         tc.generate()
 
         deps = CMakeDeps(self)

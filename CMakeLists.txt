@@ -42,12 +42,30 @@ libhal_add_executable(can_opener
         libexcept::libexcept
 )
 
+# The firmware's version, from conanfile.py, which takes it from the latest
+# git tag. The `V` command returns its major and minor numbers.
+if(NOT CAN_OPENER_VERSION)
+    set(CAN_OPENER_VERSION "0.0.0")
+endif()
+if(NOT CAN_OPENER_VERSION MATCHES "^([0-9]+)\\.([0-9]+)")
+    message(FATAL_ERROR
+        "CAN_OPENER_VERSION must start with <major>.<minor>, "
+        "not '${CAN_OPENER_VERSION}'")
+endif()
+set(CAN_OPENER_VERSION_MAJOR ${CMAKE_MATCH_1})
+set(CAN_OPENER_VERSION_MINOR ${CMAKE_MATCH_2})
+configure_file(version.cppm.in version.cppm @ONLY)
+
 # The resource module (resource_list.cppm) declares the drivers the platform
 # file supplies to the application.
 target_sources(can_opener PRIVATE
     FILE_SET CXX_MODULES
     TYPE CXX_MODULES
     FILES resource_list.cppm
+    FILE_SET generated_modules
+    TYPE CXX_MODULES
+    BASE_DIRS ${CMAKE_CURRENT_BINARY_DIR}
+    FILES ${CMAKE_CURRENT_BINARY_DIR}/version.cppm
 )
 
 # The firmware runs on one thread with no RTOS, so function-local statics

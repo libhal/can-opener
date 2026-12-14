@@ -27,7 +27,7 @@ fails or isn't supported with a bell (`\a`).
 | `Tiiiiiiiildd...` | Channel open   | Send an extended data frame                            |
 | `riiil`           | Channel open   | Send a standard remote frame                           |
 | `Riiiiiiiil`      | Channel open   | Send an extended remote frame                          |
-| `V`               | Any time       | Return the version as `V0000`                          |
+| `V`               | Any time       | Return the version as `V00Mm` (firmware M.m)           |
 
 While the channel is open, each message received is sent to the host in the
 same frame format, for example `t1232AABB\r`.
@@ -86,6 +86,9 @@ conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 --build=missing
 
 The binary is
 `build/stm32f103c8-clang-23/MinSizeRel/can_opener.bin`.
+
+The firmware's version, which `V` returns, is the latest git tag. To set a
+different one, add `--version <major>.<minor>.<patch>` to the build command.
 
 ## 💾 Flashing your board from the command line
 
