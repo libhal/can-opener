@@ -79,8 +79,9 @@ int main()
   auto bus = resources::can_transceiver();
 
   static std::array<hal::can_message, 128> from_host{};
-  // TODO(libhal/libhal-expander#64, libhal/libhal-expander#65): `N` (serial
-  // number) and `Z` (timestamps) are answered with a bell
+  // TODO(libhal/libhal-expander#64): `N` (serial number) is answered with a
+  // bell
+  // TODO(libhal/libhal-expander#65): `Z` (timestamps) is answered with a bell
   hal::expander::slcan::host host(resources::console(),
                                   from_host,
                                   resources::can_bus_manager(),
