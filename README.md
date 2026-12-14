@@ -10,20 +10,13 @@ both versions of the CanOpener device.
 
 ## 🔌 Serial rate
 
-The firmware talks to the host at 115,200 or 2,000,000 baud, 8N1, and
-follows whichever rate the host uses. Open the port at either one; there is
-no command to set it.
+The firmware talks to the host at 2,000,000 baud, 8N1. That keeps up with a
+1 Mbit/s bus carrying 8-byte frames back to back.
 
-- **115,200 baud** is what earlier firmware used, so existing tools keep
-  working. It forwards about 500 frames a second, so it can fall behind on
-  a busy bus.
-- **2,000,000 baud** keeps up with a 1 Mbit/s bus carrying 8-byte frames
-  back to back.
-
-The firmware starts at 115,200 baud and checks the rate each time the host
-starts sending after 20 ms of quiet. The byte it hears a new rate on is
-garbled and joins the next line, which is answered with a bell. So send
-`\r\r` first after opening the port: the second `\r` ends the garbled line.
+Firmware before this version ran at 115,200 baud. After updating, set your
+tool's serial rate to 2,000,000 (for example python-can's `tty_baudrate`).
+The CanOpener website tries 2,000,000 baud first and falls back to 115,200,
+so it works with both.
 
 ## 📡 Supported commands
 
