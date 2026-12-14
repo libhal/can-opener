@@ -69,9 +69,9 @@ struct exti_registers
  * Pulses already under way when the interrupt starts don't count as short:
  * the interrupt doesn't know when they began.
  *
- * The bytes received while the rate changes are garbled, so the first command
- * after a change is answered with a bell. A host that sends `\r` first loses
- * nothing.
+ * The byte the rate is measured on is garbled, and the garbage holds no `\r`,
+ * so it joins the next line: that line is answered with a bell. A host that
+ * sends `\r\r` first loses nothing.
  */
 class rate_matching_serial final : public hal::serial
 {

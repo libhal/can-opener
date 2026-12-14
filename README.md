@@ -21,9 +21,9 @@ no command to set it.
   back to back.
 
 The firmware starts at 115,200 baud and checks the rate each time the host
-starts sending after 20 ms of quiet. The command it hears a new rate on is
-garbled and answered with a bell, so send a `\r` first after opening the
-port.
+starts sending after 20 ms of quiet. The byte it hears a new rate on is
+garbled and joins the next line, which is answered with a bell. So send
+`\r\r` first after opening the port: the second `\r` ends the garbled line.
 
 ## 📡 Supported commands
 
