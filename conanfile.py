@@ -46,9 +46,9 @@ class can_opener(ConanFile):
             "libhal-arm-mcu/[>=2.0.0-alpha.9 <3, include_prerelease]")
         self.requires("libhal/[>=5.0.0-alpha.35 <6, include_prerelease]")
         self.requires("libhal-util/[>=6.0.0-alpha.20 <7, include_prerelease]")
-        # For the slcan frame text
+        # For the slcan adapter
         self.requires(
-            "libhal-expander/[>=2.0.0-alpha.6 <3, include_prerelease]")
+            "libhal-expander/[>=2.0.0-alpha.8 <3, include_prerelease]")
         self.requires("libexcept/[>=0.1.18 <0.2]")
 
     def generate(self):
