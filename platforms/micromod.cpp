@@ -31,8 +31,11 @@ hal::static_ref<hal::output_pin> status_led()
 hal::static_ref<hal::serial> console()
 {
   static std::array<hal::byte, 2048> receive_buffer{};
-  // 115,200 baud by default, the rate the CanOpener website uses
-  return hal::micromod::console(receive_buffer);
+  auto const port = hal::micromod::console(receive_buffer);
+  // 2,000,000 baud keeps up with a 1 Mbit/s bus carrying 8-byte frames back
+  // to back
+  port->configure({ .baud_rate = 2'000'000 * mp_units::si::hertz });
+  return port;
 }
 
 hal::static_ref<hal::can_transceiver> can_transceiver()
