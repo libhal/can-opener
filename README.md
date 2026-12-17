@@ -5,20 +5,13 @@ CAN adapter. It speaks the
 [Lawicel slcan (Serial CANBUS) protocol](https://www.canusb.com/files/canusb_manual.pdf),
 the same protocol as the CANUSB adapter, and is built with libhal.
 
-It runs on both versions of the CanOpener device and on the SparkFun MicroMod
-STM32F1 processor boards:
+It runs on both versions of the CanOpener device and on the MicroMod STM32F1 P7
+processor board:
 
-| Firmware         | Runs on                                              |
-| ---------------- | ---------------------------------------------------- |
-| `stm32f103c8`    | CanOpener v4 and v5                                  |
-| `mod-stm32f1-v4` | MicroMod STM32F1 V4, on a carrier with a transceiver |
-| `mod-stm32f1-v5` | MicroMod STM32F1 V5, on a carrier with a transceiver |
-| `mod-stm32f1-p7` | MicroMod STM32F1 P7, on a carrier with a transceiver |
-
-The `mod-stm32f1-v4` firmware runs from the chip's internal oscillator,
-because V4 boards were made with two different crystals. The oscillator is only
-accurate to about 1% at room temperature, which may be too far off for a fast
-or long CAN bus.
+| Firmware         | Runs on                                                   |
+| ---------------- | --------------------------------------------------------- |
+| `stm32f103c8`    | CanOpener v4 and v5                                       |
+| `mod-stm32f1-p7` | MicroMod STM32F1 P7, on a carrier with a CAN transceiver |
 
 ## 📡 Supported commands
 
@@ -101,14 +94,11 @@ conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 --build=missing
 The binary is
 `build/stm32f103c8-clang-23/MinSizeRel/can_opener.bin`.
 
-Build it for a MicroMod board with that board's profile:
+Build it for the MicroMod P7 board:
 
 ```bash
-conan build . -pr:a hal/tc/llvm-23 -pr:h hal/bsp/mod-stm32f1-v5 -s:h build_type=MinSizeRel --build=missing
+conan build . -pr:a hal/tc/llvm-23 -pr hal/bsp/mod-stm32f1-p7 --build=missing
 ```
-
-The P7 board has no profile yet. Use the V5 one and add
-`-o:h "*:micromod_board=mod-stm32f1-p7"`.
 
 The firmware's version, which `V` returns, is the latest git tag. To set a
 different one, add `--version <major>.<minor>.<patch>` to the build command.

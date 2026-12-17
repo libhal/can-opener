@@ -52,14 +52,8 @@ jobs:
         include:
           - target: stm32f103c8
             profile: hal/mcu/stm32f103c8
-          - target: mod-stm32f1-v4
-            profile: hal/bsp/mod-stm32f1-v4
-          - target: mod-stm32f1-v5
-            profile: hal/bsp/mod-stm32f1-v5
-          # TODO: use the board's own profile once conan-config2 has one
           - target: mod-stm32f1-p7
-            profile: hal/bsp/mod-stm32f1-v5
-            arguments: -o:h "*:micromod_board=mod-stm32f1-p7"
+            profile: hal/bsp/mod-stm32f1-p7
     steps:
       # The tags too: the firmware's version is the latest tag
       - uses: actions/checkout@v4
@@ -75,14 +69,11 @@ jobs:
       - name: 📡 Set up libhal
         run: conan hal setup
 
-      # The MicroMod profiles default to Release, but libhal's prebuilt
-      # libraries are MinSizeRel
       - name: 🏗️ Build for ${{ matrix.target }}
         run: >-
           conan build .
           -pr:a hal/tc/llvm-23 -pr:h ${{ matrix.profile }}
-          ${{ matrix.arguments }}
-          -s:h build_type=MinSizeRel --build=missing
+          --build=missing
 
       - name: 🔝 Copy the binary to the repo root
         run: >-
