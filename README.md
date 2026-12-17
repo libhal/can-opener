@@ -5,8 +5,13 @@ CAN adapter. It speaks the
 [Lawicel slcan (Serial CANBUS) protocol](https://www.canusb.com/files/canusb_manual.pdf),
 the same protocol as the CANUSB adapter, and is built with libhal.
 
-It runs on the SparkFun MicroMod STM32F1 processor board (STM32F103C8) and
-both versions of the CanOpener device.
+It runs on both versions of the CanOpener device and on the MicroMod STM32F1 P7
+processor board:
+
+| Firmware         | Runs on                                                   |
+| ---------------- | --------------------------------------------------------- |
+| `stm32f103c8`    | CanOpener v4 and v5                                       |
+| `mod-stm32f1-p7` | MicroMod STM32F1 P7, on a carrier with a CAN transceiver |
 
 ## 📡 Supported commands
 
@@ -43,7 +48,9 @@ default mask, 0, reports every message.
 
 ## 🚀 Installing firmware from a release
 
-Each release has a prebuilt binary, `can-opener-stm32f103c8.bin`.
+Each release has a prebuilt binary for each board in the table above, named
+`can-opener-<firmware>.bin`. The steps below use the CanOpener device's,
+`can-opener-stm32f103c8.bin`.
 
 1. Connect the CanOpener device to your computer with a USB cable.
 2. Download `can-opener-stm32f103c8.bin` from the
@@ -86,6 +93,12 @@ conan build . -pr:a hal/tc/llvm-23 -pr hal/mcu/stm32f103c8 --build=missing
 
 The binary is
 `build/stm32f103c8-clang-23/MinSizeRel/can_opener.bin`.
+
+Build it for the MicroMod P7 board:
+
+```bash
+conan build . -pr:a hal/tc/llvm-23 -pr hal/bsp/mod-stm32f1-p7 --build=missing
+```
 
 The firmware's version, which `V` returns, is the latest git tag. To set a
 different one, add `--version <major>.<minor>.<patch>` to the build command.

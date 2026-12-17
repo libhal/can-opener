@@ -18,7 +18,6 @@ import std;
 import can_opener;
 import can_opener.version;
 import hal;
-import hal.arm_mcu;
 import hal.expander;
 
 namespace {
@@ -67,12 +66,7 @@ int main()
   // A failure the firmware can't handle resets the device, so that the host
   // can reconnect to it. Set first, so that a failure while initializing the
   // platform resets too.
-  std::set_terminate([]() noexcept {
-    hal::cortex_m::reset();
-    while (true) {
-      // Wait for the reset to take effect.
-    }
-  });
+  std::set_terminate([]() noexcept { reset(); });
   initialize_platform();
 
   auto status_led = resources::status_led();

@@ -19,7 +19,6 @@ project(can_opener LANGUAGES CXX)
 find_package(LibhalCMakeUtil REQUIRED)
 find_package(libhal REQUIRED)
 find_package(libhal-util REQUIRED)
-find_package(libhal-arm-mcu REQUIRED)
 find_package(libhal-expander REQUIRED)
 find_package(libexcept REQUIRED)
 
@@ -30,6 +29,15 @@ if(NOT LIBHAL_PLATFORM)
         "LIBHAL_PLATFORM must be set (see conanfile.py's `platform` option)")
 endif()
 
+# The library that has the platform's drivers
+if(LIBHAL_PLATFORM STREQUAL "micromod")
+    find_package(libhal-micromod REQUIRED)
+    set(platform_library libhal::micromod)
+else()
+    find_package(libhal-arm-mcu REQUIRED)
+    set(platform_library libhal::arm-mcu)
+endif()
+
 libhal_add_executable(can_opener
     SOURCES
         main.cpp
@@ -37,7 +45,7 @@ libhal_add_executable(can_opener
     LINK_LIBRARIES
         libhal::libhal
         libhal::util
-        libhal::arm-mcu
+        ${platform_library}
         libhal::expander
         libexcept::libexcept
 )
