@@ -42,11 +42,9 @@ namespace {
 hal::static_ref<hal::stm32f1::can> can_device()
 {
   static hal::no_op_lock single_context;
-  static std::array<hal::can_message, 128> receive_buffer{};
   // PB8/PB9: the CAN pins on the MicroMod connector. The default, PA11/PA12,
   // are the USB pins.
   static hal::stm32f1::can can1(single_context,
-                                receive_buffer,
                                 { .pins = hal::stm32f1::can_pins::pb9_pb8 });
   return can1;
 }
@@ -54,7 +52,10 @@ hal::static_ref<hal::stm32f1::can> can_device()
 
 hal::static_ref<hal::can_transceiver> can_transceiver()
 {
-  return can_device();
+  static std::array<hal::can_message, 128> receive_buffer{};
+  static hal::stm32f1::can::transceiver transceiver(can_device(),
+                                                    receive_buffer);
+  return transceiver;
 }
 
 hal::static_ref<hal::can_bus_manager> can_bus_manager()
