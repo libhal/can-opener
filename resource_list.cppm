@@ -33,3 +33,6 @@ hal::static_ref<hal::can_bus_manager> can_bus_manager();
 
 /// Set up the clocks and the waiter. Implemented by the platform file.
 export void initialize_platform();
+
+/// Restart the firmware. Implemented by the platform file.
+export [[noreturn]] void reset();

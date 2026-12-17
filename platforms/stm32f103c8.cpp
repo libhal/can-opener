@@ -100,3 +100,8 @@ void initialize_platform()
     hal::stm32f1::frequency(hal::stm32f1::peripheral::cpu));
   static hal::cortex_m::wfi_waiter waiter(timer);
 }
+
+void reset()
+{
+  hal::cortex_m::reset();
+}

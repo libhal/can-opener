@@ -43,14 +43,23 @@ jobs:
       - uses: pre-commit/action@v3.0.1
 
   build:
-    name: 🐉 LLVM ${{ matrix.platform }}
+    name: 🐉 LLVM ${{ matrix.target }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        platform:
-          - stm32f103c8
+        include:
+          - target: stm32f103c8
+            profile: hal/mcu/stm32f103c8
+          - target: mod-stm32f1-v4
+            profile: hal/bsp/mod-stm32f1-v4
+          - target: mod-stm32f1-v5
+            profile: hal/bsp/mod-stm32f1-v5
+          # TODO: use the board's own profile once conan-config2 has one
+          - target: mod-stm32f1-p7
+            profile: hal/bsp/mod-stm32f1-v5
+            arguments: -o:h "*:micromod_board=mod-stm32f1-p7"
     steps:
       # The tags too: the firmware's version is the latest tag
       - uses: actions/checkout@v4
@@ -66,19 +75,22 @@ jobs:
       - name: 📡 Set up libhal
         run: conan hal setup
 
-      - name: 🏗️ Build for ${{ matrix.platform }}
+      # The MicroMod profiles default to Release, but libhal's prebuilt
+      # libraries are MinSizeRel
+      - name: 🏗️ Build for ${{ matrix.target }}
         run: >-
           conan build .
-          -pr:a hal/tc/llvm-23 -pr:h hal/mcu/${{ matrix.platform }}
-          --build=missing
+          -pr:a hal/tc/llvm-23 -pr:h ${{ matrix.profile }}
+          ${{ matrix.arguments }}
+          -s:h build_type=MinSizeRel --build=missing
 
       - name: 🔝 Copy the binary to the repo root
         run: >-
-          cp build/${{ matrix.platform }}-clang-23/MinSizeRel/can_opener.bin
-          can-opener-${{ matrix.platform }}.bin
+          cp build/${{ matrix.target }}-clang-23/MinSizeRel/can_opener.bin
+          can-opener-${{ matrix.target }}.bin
 
       - name: 🚀 Push the binary to the release
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: can-opener-${{ matrix.platform }}.bin
+          files: can-opener-${{ matrix.target }}.bin
