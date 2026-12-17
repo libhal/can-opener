@@ -56,9 +56,9 @@ class can_opener(ConanFile):
         # The libhal 5 line ships only prereleases until every device library
         # is ported.
         self.requires(
-            "libhal-arm-mcu/[>=2.0.0-alpha.9 <3, include_prerelease]")
+            "libhal-arm-mcu/[>=2.0.0-alpha.11 <3, include_prerelease]")
         self.requires("libhal/[>=5.0.0-alpha.35 <6, include_prerelease]")
-        self.requires("libhal-util/[>=6.0.0-alpha.20 <7, include_prerelease]")
+        self.requires("libhal-util/[>=6.0.0-alpha.26 <7, include_prerelease]")
         # For hal::expander::slcan::host
         self.requires(
             "libhal-expander/[>=2.0.0-alpha.9 <3, include_prerelease]")
