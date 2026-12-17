@@ -25,8 +25,12 @@ required_conan_version = ">=2.33.0"
 
 class can_opener(ConanFile):
     settings = "compiler", "build_type", "os", "arch"
-    options = {"platform": ["ANY"]}
-    default_options = {"platform": "stm32f103c8"}
+    # `micromod_board` is only used when `platform` is "micromod"
+    options = {"platform": ["ANY"], "micromod_board": ["ANY"]}
+    default_options = {
+        "platform": "stm32f103c8",
+        "micromod_board": "unspecified",
+    }
 
     def set_version(self):
         # `--version` wins. Otherwise the latest tag is the version, and a
@@ -40,8 +44,12 @@ class can_opener(ConanFile):
             self.version = "0.0.0"
 
     def layout(self):
+        # Each MicroMod board gets its own build folder
+        target = str(self.options.platform)
+        if target == "micromod":
+            target = str(self.options.micromod_board)
         build_path = Path("build") / (
-            str(self.options.platform) + "-" +
+            target + "-" +
             str(self.settings.compiler) + "-" +
             str(self.settings.compiler.version)
         )
@@ -55,10 +63,14 @@ class can_opener(ConanFile):
     def requirements(self):
         # The libhal 5 line ships only prereleases until every device library
         # is ported.
-        self.requires(
-            "libhal-arm-mcu/[>=2.0.0-alpha.9 <3, include_prerelease]")
+        if self.options.platform == "micromod":
+            self.requires(
+                "libhal-micromod/[>=2.0.0-alpha.1 <3, include_prerelease]")
+        else:
+            self.requires(
+                "libhal-arm-mcu/[>=2.0.0-alpha.11 <3, include_prerelease]")
         self.requires("libhal/[>=5.0.0-alpha.35 <6, include_prerelease]")
-        self.requires("libhal-util/[>=6.0.0-alpha.20 <7, include_prerelease]")
+        self.requires("libhal-util/[>=6.0.0-alpha.26 <7, include_prerelease]")
         # For hal::expander::slcan::host
         self.requires(
             "libhal-expander/[>=2.0.0-alpha.9 <3, include_prerelease]")
