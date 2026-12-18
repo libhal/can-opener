@@ -13,6 +13,16 @@ processor board:
 | `stm32f103c8`    | CanOpener v4 and v5                                       |
 | `mod-stm32f1-p7` | MicroMod STM32F1 P7, on a carrier with a CAN transceiver |
 
+## 🔌 Serial rate
+
+The firmware talks to the host at 2,000,000 baud, 8N1. That keeps up with a
+1 Mbit/s bus carrying 8-byte frames back to back.
+
+Firmware before this version ran at 115,200 baud. After updating, set your
+tool's serial rate to 2,000,000 (for example python-can's `tty_baudrate`).
+The CanOpener website tries 2,000,000 baud first and falls back to 115,200,
+so it works with both.
+
 ## 📡 Supported commands
 
 Each command ends with a carriage return (`\r`). The firmware answers a

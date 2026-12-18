@@ -5,6 +5,7 @@
         "`[^`\\n]*`"
     ],
     "words": [
+        "Mbit",
         "BTR",
         "CANBUS",
         "CANUSB",

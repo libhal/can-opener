@@ -31,10 +31,13 @@ hal::static_ref<hal::output_pin> status_led()
 
 hal::static_ref<hal::serial> console()
 {
+  using namespace mp_units::si::unit_symbols;
+
   static std::array<hal::byte, 2048> receive_buffer{};
-  // 115,200 baud by default, the rate the CanOpener website uses
-  static hal::stm32f1::usart usart1(hal::stm32f1::peripheral::usart1,
-                                    receive_buffer);
+  // 2,000,000 baud keeps up with a 1 Mbit/s bus carrying 8-byte frames back
+  // to back. USART1 runs from APB2 at 72 MHz, which divides into it evenly.
+  static hal::stm32f1::usart usart1(
+    hal::stm32f1::peripheral::usart1, receive_buffer, { .baud_rate = 2 * MHz });
   return usart1;
 }
 
@@ -67,13 +70,15 @@ hal::static_ref<hal::can_bus_manager> can_bus_manager()
 
 void initialize_platform()
 {
+  using namespace mp_units::si::unit_symbols;
+
   hal::cortex_m::initialize_interrupts<hal::stm32f1::irq::max>();
 
   // Run the MCU at its maximum clock speed: the 8 MHz crystal times 9 gives
   // 72 MHz. CAN1 runs from APB1 at 36 MHz, which divides evenly into every
   // slcan baud rate.
   hal::stm32f1::configure_clocks(hal::stm32f1::clock_tree{
-    .high_speed_external = 8 * mp_units::si::unit_symbols::MHz,
+    .high_speed_external = 8 * MHz,
     .pll = {
       .enable = true,
       .source = hal::stm32f1::pll_source::high_speed_external,
