@@ -30,11 +30,13 @@ hal::static_ref<hal::output_pin> status_led()
 
 hal::static_ref<hal::serial> console()
 {
+  using namespace mp_units::si::unit_symbols;
+
   static std::array<hal::byte, 2048> receive_buffer{};
   auto const port = hal::micromod::console(receive_buffer);
   // 2,000,000 baud keeps up with a 1 Mbit/s bus carrying 8-byte frames back
   // to back
-  port->configure({ .baud_rate = 2 * mp_units::si::unit_symbols::MHz });
+  port->configure({ .baud_rate = 2 * MHz });
   return port;
 }
 
