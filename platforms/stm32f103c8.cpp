@@ -37,7 +37,7 @@ hal::static_ref<hal::serial> console()
   static hal::stm32f1::usart usart1(
     hal::stm32f1::peripheral::usart1,
     receive_buffer,
-    { .baud_rate = 2'000'000 * mp_units::si::hertz });
+    { .baud_rate = 2 * mp_units::si::unit_symbols::MHz });
   return usart1;
 }
 
