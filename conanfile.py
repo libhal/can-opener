@@ -65,7 +65,7 @@ class can_opener(ConanFile):
         # is ported.
         if self.options.platform == "micromod":
             self.requires(
-                "libhal-micromod/[>=2.0.0-alpha.1 <3, include_prerelease]")
+                "libhal-micromod/[>=2.0.0-alpha.2 <3, include_prerelease]")
         else:
             self.requires(
                 "libhal-arm-mcu/[>=2.0.0-alpha.11 <3, include_prerelease]")
